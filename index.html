@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>2 Player Guess Game</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(135deg, #1a1a1a, #333);
+      color: white;
+    }
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+    }
+    #hint { font-size: 22px; margin: 20px; }
+  </style>
+</head>
+<body>
+
+<h1>🎯 Guess The Object</h1>
+
+<select id="category">
+  <option value="easy">Easy</option>
+  <option value="funny">Funny</option>
+  <option value="romantic">Couple</option>
+</select>
+
+<h2 id="turn">Player 1 Turn</h2>
+<p id="hint">Click Start</p>
+
+<input id="answer" placeholder="Type your guess">
+<br>
+
+<button onclick="startGame()">Start</button>
+<button onclick="submitAnswer()">Submit</button>
+
+<h3 id="timer">Time: 30</h3>
+<h3 id="score">P1: 0 | P2: 0</h3>
+
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const data = {
+  easy: [
+    {word:"apple", hint:"A red or green fruit"},
+    {word:"car", hint:"Has wheels"},
+    {word:"dog", hint:"A loyal animal"}
+  ],
+  funny: [
+    {word:"banana", hint:"Yellow and funny shape 😂"},
+    {word:"mirror", hint:"Shows your face always"},
+    {word:"bed", hint:"Where you sleep all day 😴"}
+  ],
+  romantic: [
+    {word:"love", hint:"Feeling for your partner ❤️"},
+    {word:"hug", hint:"You give this to your partner"},
+    {word:"kiss", hint:"Romantic action 💋"}
+  ]
+};
+
+let currentPlayer = 1;
+let scores = [0,0];
+let time = 30;
+let timer;
+let currentObj;
+
+function startGame() {
+  let cat = document.getElementById("category").value;
+  let list = data[cat];
+
+  currentObj = list[Math.floor(Math.random()*list.length)];
+
+  document.getElementById("hint").innerText = "Hint: " + currentObj.hint;
+
+  time = 30;
+  document.getElementById("timer").innerText = "Time: " + time;
+
+  timer = setInterval(()=>{
+    time--;
+    document.getElementById("timer").innerText = "Time: " + time;
+    if(time === 0) nextTurn();
+  },1000);
+}
+
+function submitAnswer(){
+  let ans = document.getElementById("answer").value.toLowerCase();
+
+  if(ans === currentObj.word){
+    document.getElementById("correctSound").play();
+    scores[currentPlayer-1]++;
+    alert("✅ Correct!");
+    nextTurn();
+  } else {
+    document.getElementById("wrongSound").play();
+    alert("❌ Wrong!");
+  }
+}
+
+function nextTurn(){
+  clearInterval(timer);
+
+  currentPlayer = currentPlayer === 1 ? 2 : 1;
+
+  document.getElementById("turn").innerText = "Player " + currentPlayer + " Turn";
+  document.getElementById("score").innerText =
+    "P1: " + scores[0] + " | P2: " + scores[1];
+
+  document.getElementById("answer").value = "";
+  document.getElementById("hint").innerText = "Click Start";
+
+  // WINNER CHECK
+  if(scores[0] >= 5 || scores[1] >= 5){
+    let winner = scores[0] > scores[1] ? "Player 1 🏆" : "Player 2 🏆";
+    alert("Game Over! Winner: " + winner);
+    scores = [0,0];
+  }
+}
+</script>
+
+</body>
+</html>
